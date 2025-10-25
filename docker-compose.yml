@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_DATABASE: coffeshopltw2
+      MYSQL_USER: nhut
+      MYSQL_PASSWORD: nhut123
+      MYSQL_ROOT_PASSWORD: rootpass
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - app-network
+
+  backend:
+    build:
+      context: ./backend
+    container_name: springboot-backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    depends_on:
+      - mysql
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/coffeshopltw2?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 
+      JWT_SECRET: zchB8NX+AF2oyenFWYNwoc4cDxK2qsyIrGflJOq7UOGTOyv/ej1o8e3J9xMw2YS9Y8MIRd4fYDnnh3pAiQJN4A==
+      JWT_EXPIRATION: 86400000
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend-app
+    ports:
+      - "5173:80"
+    stdin_open: true
+    tty: true
+    networks:
+      - app-network
+
+volumes:
+  mysql-data:
+
+networks:
+  app-network:
+    driver: bridge
